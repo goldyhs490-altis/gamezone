@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Retro Arcade Games</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        /* Global Styles */
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #1a0033;
+            color: #ff00ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        #app-container {
+            background-color: #330066;
+            border: 8px solid #a450ff;
+            box-shadow: 0 0 20px #ff00ff;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        /* Menu */
+        #main-menu {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .menu-title {
+            color: #5aff8d;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .game-button {
+            display: block;
+            width: 90%;
+            margin: 10px auto;
+            padding: 15px;
+            background-color: #ff00ff;
+            color: #1a0033;
+            border: 3px solid #ffde00;
+            border-radius: 5px;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            transition: background-color 0.1s, transform 0.1s;
+            font-size: 0.8em;
+        }
+
+        .game-button:active {
+            background-color: #ffde00;
+            transform: translateY(2px);
+        }
+
+        /* Game Area */
+        #game-area {
+            text-align: center;
+            display: none;
+        }
+
+        #score-display {
+            font-size: 0.9em;
+            margin: 10px 0;
+            min-height: 20px;
+        }
+
+        #gameCanvas {
+            background-color: #000000;
+            border: 3px solid #a450ff;
+            display: block;
+            width: 100%;
+            height: 400px;
+        }
+
+        /* Controls */
+        #controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .control-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        /* General Button Styling */
+        .ctrl-btn {
+            background-color: #a450ff;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            margin: 5px;
+            font-size: 1em;
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            box-shadow: 0 4px #6c29a8;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            transition: box-shadow 0.1s, transform 0.1s;
+        }
+
+        .ctrl-btn:active {
+            box-shadow: 0 1px #6c29a8;
+            transform: translateY(3px);
+        }
+        
+        /* D-Pad Layout (Snake/Pacman) */
+        #dpad-controls-section {
+            display: grid;
+            grid-template-areas: 
+                ". up ."
+                "left action right"
+                ". down .";
+            width: 220px;
+            grid-gap: 5px;
+        }
+
+        #up-btn { grid-area: up; }
+        #down-btn { grid-area: down; }
+        #left-btn { grid-area: left; }
+        #right-btn { grid-area: right; }
+        #action-btn-dpad { grid-area: action; background-color: #ffde00; box-shadow: 0 4px #ccb200; font-size: 0.8em; }
+        #action-btn-dpad:active { box-shadow: 0 1px #ccb200; }
+
+        /* Paddle/Shooter Layout (Pong/Breakout/Shooter) */
+        #paddle-controls-section {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        #paddle-left-btn, #paddle-right-btn {
+            background-color: #5aff8d;
+            box-shadow: 0 4px #3ab063;
+        }
+        #paddle-left-btn:active, #paddle-right-btn:active { box-shadow: 0 1px #3ab063; }
+
+        #action-btn-paddle {
+            background-color: #ffde00;
+            box-shadow: 0 4px #ccb200;
+            width: 100px;
+            font-size: 0.8em;
+        }
+        #action-btn-paddle:active { box-shadow: 0 1px #ccb200; }
+
+        /* Tetris Layout */
+        #tetris-controls-section {
+            grid-template-areas: 
+                "rotate up drop"
+                "left down right"
+                ". action .";
+            width: 320px;
+            grid-gap: 5px;
+        }
+
+        #tetris-rotate-btn { grid-area: rotate; background-color: #ff5a00; box-shadow: 0 4px #a83c00; font-size: 0.8em; }
+        #tetris-drop-btn { grid-area: drop; background-color: #ff5a00; box-shadow: 0 4px #a83c00; font-size: 0.8em; }
+        #tetris-up-btn { grid-area: up; }
+        #tetris-down-btn { grid-area: down; }
+        #tetris-left-btn { grid-area: left; }
+        #tetris-right-btn { grid-area: right; }
+        #action-btn-tetris { grid-area: action; background-color: #ffde00; box-shadow: 0 4px #ccb200; font-size: 0.8em; }
+
+        /* Back Button */
+        #back-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ffde00;
+            color: #1a0033;
+            border: none;
+            padding: 8px 15px;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.7em;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="back-btn" onclick="showMainMenu()" style="display: none;">⬅️ MENU</button>
+
+    <div id="app-container">
+        
+        <div id="main-menu">
+            <div class="menu-title">RETRO ARCADE GAMES</div>
+            <button class="game-button" onclick="loadGame('snake')">🐍 Snake</button>
+            <button class="game-button" onclick="loadGame('pong')">🏓 Pong</button>
+            <button class="game-button" onclick="loadGame('breakout')">🧱 Cosmic Wall</button>
+            <button class="game-button" onclick="loadGame('pacman')">🟡 Pac-Man</button>
+            <button class="game-button" onclick="loadGame('tetris')">🟦 Tetris</button>
+            <button class="game-button" onclick="loadGame('shooter')">🚀 Space Shooter</button>
+        </div>
+
+        <div id="game-area">
+            <div id="score-display"></div>
+            <canvas id="gameCanvas" width="380" height="400"></canvas>
+        </div>
+
+        <div id="controls">
+
+            <div id="dpad-controls-section" class="control-section" style="display: none;">
+                <button id="up-btn" class="ctrl-btn">⬆️</button>
+                <button id="left-btn" class="ctrl-btn">⬅️</button>
+                <button id="action-btn-dpad" class="ctrl-btn">⏸️</button>
+                <button id="right-btn" class="ctrl-btn">➡️</button>
+                <button id="down-btn" class="ctrl-btn">⬇️</button>
+            </div>
+
+            <div id="paddle-controls-section" class="control-section" style="display: none;">
+                <button id="paddle-left-btn" class="ctrl-btn">⬅️</button>
+                <button id="action-btn-paddle" class="ctrl-btn">▶️</button>
+                <button id="paddle-right-btn" class="ctrl-btn">➡️</button>
+            </div>
+
+            <div id="tetris-controls-section" class="control-section" style="display: none;">
+                <button id="tetris-rotate-btn" class="ctrl-btn">🔄</button>
+                <button id="tetris-up-btn" class="ctrl-btn">⬆️</button>
+                <button id="tetris-drop-btn" class="ctrl-btn">⏬</button>
+                
+                <button id="tetris-left-btn" class="ctrl-btn">⬅️</button>
+                <button id="tetris-down-btn" class="ctrl-btn">⬇️</button>
+                <button id="tetris-right-btn" class="ctrl-btn">➡️</button>
+                
+                <button id="action-btn-tetris" class="ctrl-btn">▶️</button>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    // =========================================================
+    //                    2. JAVASCRIPT CORE
+    // =========================================================
+
+    // --- Global State and Canvas Setup ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('score-display');
+    const controlsDiv = document.getElementById('controls');
+    
+    let currentGame = null; 
+    let gameLoopInterval;
+    let isPaused = false;
+    let isGameOver = false;
+
+    // --- UI Control Helpers ---
+
+    const dpadSection = document.getElementById('dpad-controls-section');
+    const paddleSection = document.getElementById('paddle-controls-section');
+    const tetrisSection = document.getElementById('tetris-controls-section');
+    const backButton = document.getElementById('back-btn');
+    
+    // Get action buttons, making sure to re-query them as they are cloned/replaced
+    let dpadActionButton = document.getElementById('action-btn-dpad');
+    let paddleActionButton = document.getElementById('action-btn-paddle');
+    let tetrisActionButton = document.getElementById('action-btn-tetris');
+
+    function hideAllControls() {
+        dpadSection.style.display = 'none';
+        paddleSection.style.display = 'none';
+        tetrisSection.style.display = 'none';
+        
+        // --- Listener Cleaning (Critical for action buttons) ---
+        // Clone and replace buttons to reliably remove ALL previous listeners
+        const replaceButton = (oldBtn) => {
+            const newBtn = oldBtn.cloneNode(true);
+            oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+            return newBtn;
+        };
+
+        dpadActionButton = replaceButton(dpadActionButton);
+        paddleActionButton = replaceButton(paddleActionButton);
+        tetrisActionButton = replaceButton(tetrisActionButton);
+        // Re-attach continuous touch listeners after cloning paddle buttons
+        setupContinuousTouch('paddle-left-btn', handlePaddleInputTouch(-1), handlePaddleStopTouch);
+        setupContinuousTouch('paddle-right-btn', handlePaddleInputTouch(1), handlePaddleStopTouch);
+    }
+    
+    function showMainMenu() {
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        document.getElementById('main-menu').style.display = 'block';
+        document.getElementById('game-area').style.display = 'none';
+        controlsDiv.style.display = 'none';
+        backButton.style.display = 'none';
+        currentGame = null;
+    }
+
+    // --- Menu and Game State Management ---
+    
+    document.getElementById('game-area').style.display = 'none';
+
+    function loadGame(gameId) {
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        
+        isPaused = false;
+        isGameOver = false;
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('game-area').style.display = 'block';
+        controlsDiv.style.display = 'flex';
+        backButton.style.display = 'block';
+        hideAllControls(); // Clears controls and resets action buttons
+        
+        currentGame = gameId;
+
+        if (gameId === 'snake') {
+            canvas.width = 380;
+            canvas.height = 400;
+            scoreDisplay.innerHTML = 'Score: <span id="game-score">0</span>';
+            dpadSection.style.display = 'grid';
+            dpadActionButton.textContent = '⏸️';
+            dpadActionButton.onclick = toggleSnakePause;
+            initSnakeGame();
+        } else if (gameId === 'pong') {
+            canvas.width = 380;
+            canvas.height = 400;
+            scoreDisplay.innerHTML = 'P1: <span id="game-score1">0</span> | AI: <span id="game-score2">0</span>';
+            paddleSection.style.display = 'flex';
+            paddleActionButton.textContent = '⏸️';
+            paddleActionButton.onclick = togglePongPause;
+            initPongGame();
+        } else if (gameId === 'breakout') {
+            canvas.width = 380;
+            canvas.height = 400;
+            scoreDisplay.innerHTML = 'Score: <span id="game-score">0</span> | Lives: <span id="breakout-lives">3</span>';
+            paddleSection.style.display = 'flex';
+            paddleActionButton.textContent = '▶️';
+            paddleActionButton.onclick = launchBall; // Launch/Pause
+            initBreakoutGame();
+        } else if (gameId === 'pacman') {
+            canvas.width = 380;
+            canvas.height = 320; // 16 rows * 20px
+            scoreDisplay.innerHTML = 'Score: <span id="game-score">0</span> | Lives: <span id="pacman-lives">3</span>';
+            dpadSection.style.display = 'grid';
+            dpadActionButton.textContent = '▶️';
+            dpadActionButton.onclick = togglePacmanPause;
+            initPacmanGame();
+        } else if (gameId === 'tetris') {
+            canvas.width = 380;
+            canvas.height = 400;
+            scoreDisplay.innerHTML = 'Score: <span id="game-score">0</span> | Lines: <span id="tetris-lines">0</span>';
+            tetrisSection.style.display = 'grid'; 
+            tetrisActionButton.textContent = '▶️';
+            tetrisActionButton.onclick = toggleTetrisPause;
+            initTetrisGame();
+        } else if (gameId === 'shooter') {
+            canvas.width = 380;
+            canvas.height = 400;
+            scoreDisplay.innerHTML = 'Score: <span id="game-score">0</span> | Lives: <span id="shooter-lives">3</span>';
+            paddleSection.style.display = 'flex';
+            paddleActionButton.textContent = 'FIRE 🔥';
+            paddleActionButton.onclick = shootBullet; // Fire/Unpause
+            initShooterGame();
+        }
+        setupGameControls(gameId); // Call unified control setup after loading game
+    }
+    
+    // --- Keyboard State for Multi-Press and Continuous Input ---
+    const keysPressed = {};
+    document.addEventListener('keydown', (e) => {
+        // Prevent default for arrow keys and space in games
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && currentGame) {
+            e.preventDefault();
+        }
+        
+        keysPressed[e.key] = true;
+        // Immediate actions handled here (Tetris hard drop, Shooter fire)
+        if (currentGame === 'shooter' && (e.key === ' ' || e.key === 'Enter') && !isPaused && !isGameOver) shootBullet();
+        if (currentGame === 'tetris' && (e.key === ' ' || e.key === 'Enter') && !isPaused && !isGameOver) hardDrop();
+    });
+    document.addEventListener('keyup', (e) => {
+        keysPressed[e.key] = false;
+        // Key up handling for continuous movements (Pong/Breakout/Shooter)
+        if (currentGame === 'pong') {
+            if (['w', 's', 'ArrowUp', 'ArrowDown'].includes(e.key)) stopPongPaddleMovement();
+        } else if (currentGame === 'breakout') {
+            if (['ArrowLeft', 'ArrowRight'].includes(e.key)) stopBreakoutPaddleMovement();
+        } else if (currentGame === 'shooter') {
+            if (['ArrowLeft', 'ArrowRight'].includes(e.key)) stopShooterMovement();
+        }
+    });
+
+    // --- Unified Logic for Continuous Key/Touch Movement ---
+    function handleContinuousInput() {
+        if (isPaused || isGameOver) return;
+
+        // Pong continuous input (W/S or Up/Down)
+        if (currentGame === 'pong') {
+            // Priority given to Arrow Keys
+            if (keysPressed['ArrowUp'] || keysPressed['w']) setPongPaddleMovement(-1);
+            else if (keysPressed['ArrowDown'] || keysPressed['s']) setPongPaddleMovement(1);
+            // If no key is pressed, movement is stopped by keyup event handler
+        } 
+        
+        // Breakout/Shooter continuous movement (Left/Right)
+        if (currentGame === 'breakout') {
+            if (keysPressed['ArrowLeft']) setBreakoutPaddleMovement(-1); 
+            else if (keysPressed['ArrowRight']) setBreakoutPaddleMovement(1);
+            // If no key is pressed, movement is stopped by keyup event handler
+        } else if (currentGame === 'shooter') {
+            if (keysPressed['ArrowLeft']) setShooterMovement(-1); 
+            else if (keysPressed['ArrowRight']) setShooterMovement(1);
+        }
+        
+        // Tetris continuous drop (for fast fall, not hard drop)
+        if (currentGame === 'tetris' && keysPressed['ArrowDown']) {
+            dropPiece(true); 
+        }
+    }
+    
+    // Set a fast interval for continuous input checking (for keyboard continuous press)
+    setInterval(handleContinuousInput, 20); 
+
+    // =========================================================
+    //                    3. GAME 1: SNAKE LOGIC
+    // =========================================================
+    
+    const TILE_SIZE_SNAKE = 20;
+    const GRID_SIZE_SNAKE = 380 / TILE_SIZE_SNAKE; 
+    let snake = [];
+    let food = {};
+    let dx = TILE_SIZE_SNAKE; 
+    let dy = 0;        
+    let snakeScore = 0;
+    let changingDirection = false; 
+
+    function initSnakeGame() {
+        snake = [{x: 10 * TILE_SIZE_SNAKE, y: 10 * TILE_SIZE_SNAKE}];
+        food = generateSnakeFood();
+        dx = TILE_SIZE_SNAKE;
+        dy = 0;
+        snakeScore = 0;
+        isGameOver = false;
+        isPaused = false;
+        changingDirection = false;
+        document.getElementById('game-score').textContent = snakeScore;
+        
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(snakeGameLoop, 100);
+    }
+    
+    function generateSnakeFood() {
+        let newFood;
+        do {
+            newFood = {
+                x: Math.floor(Math.random() * GRID_SIZE_SNAKE) * TILE_SIZE_SNAKE,
+                y: Math.floor(Math.random() * (canvas.height / TILE_SIZE_SNAKE)) * TILE_SIZE_SNAKE
+            };
+        } while (snake.some(segment => segment.x === newFood.x && segment.y === newFood.y));
+        return newFood;
+    }
+
+    function drawSnake() {
+        ctx.fillStyle = '#000000'; 
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#ff00ff'; 
+        ctx.strokeStyle = '#a450ff';
+        snake.forEach(segment => {
+            ctx.fillRect(segment.x, segment.y, TILE_SIZE_SNAKE, TILE_SIZE_SNAKE);
+            ctx.strokeRect(segment.x, segment.y, TILE_SIZE_SNAKE, TILE_SIZE_SNAKE);
+        });
+
+        ctx.fillStyle = '#5aff8d'; 
+        ctx.fillRect(food.x, food.y, TILE_SIZE_SNAKE, TILE_SIZE_SNAKE);
+        
+        if (isPaused || isGameOver) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused) {
+                ctx.fillText('PAUSED', canvas.width / 2 - 70, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                ctx.fillText('SCORE: ' + snakeScore, canvas.width / 2 - 70, canvas.height / 2 + 30);
+            }
+        }
+    }
+
+    function updateSnake() {
+        if (isPaused || isGameOver) return;
+        changingDirection = false; 
+
+        const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+        const wallCollision = head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height;
+        const selfCollision = snake.some((segment, index) => index > 0 && segment.x === head.x && segment.y === head.y);
+
+        if (wallCollision || selfCollision) {
+            clearInterval(gameLoopInterval);
+            isGameOver = true;
+            dpadActionButton.textContent = 'PLAY AGAIN';
+            return;
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+            snakeScore++;
+            document.getElementById('game-score').textContent = snakeScore;
+            food = generateSnakeFood();
+        } else {
+            snake.pop();
+        }
+    }
+
+    function snakeGameLoop() {
+        updateSnake();
+        drawSnake();
+    }
+    
+    function changeSnakeDirection(new_dx, new_dy) {
+        if (isGameOver) { initSnakeGame(); return; }
+        if (isPaused) { isPaused = false; dpadActionButton.textContent = '⏸️'; } // Unpause on first move
+        if (changingDirection) return; 
+        
+        // Prevent movement reversal
+        if ((dx !== -new_dx && new_dx !== 0) || (dy !== -new_dy && new_dy !== 0)) {
+            dx = new_dx;
+            dy = new_dy;
+            changingDirection = true;
+        }
+    }
+
+    function toggleSnakePause() {
+        if (isGameOver) { initSnakeGame(); return; }
+        
+        isPaused = !isPaused;
+        dpadActionButton.textContent = isPaused ? '▶️' : '⏸️';
+    }
+
+
+    // =========================================================
+    //                    4. GAME 2: PONG LOGIC
+    // =========================================================
+    
+    const PADDLE_WIDTH_P = 10;
+    const PADDLE_HEIGHT_P = 80;
+    const BALL_SIZE_P = 10;
+    const PADDLE_SPEED_P = 8;
+    const AI_SPEED_P = 5; 
+    
+    let player1P = { y: 400 / 2 - PADDLE_HEIGHT_P / 2, score: 0, dy: 0 };
+    let player2P = { y: 400 / 2 - PADDLE_HEIGHT_P / 2, score: 0, dy: 0 };
+    let ballP = { x: 380 / 2, y: 400 / 2, dx: 5, dy: 5 };
+
+    function initPongGame() {
+        player1P.score = 0;
+        player2P.score = 0;
+        isGameOver = false;
+        isPaused = false;
+        document.getElementById('game-score1').textContent = 0;
+        document.getElementById('game-score2').textContent = 0;
+        
+        player1P.y = canvas.height / 2 - PADDLE_HEIGHT_P / 2;
+        player2P.y = canvas.height / 2 - PADDLE_HEIGHT_P / 2;
+        player1P.dy = 0;
+        
+        resetPongBall();
+        
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(pongGameLoop, 30);
+    }
+    
+    function resetPongBall(direction = 1) {
+        ballP.x = canvas.width / 2;
+        ballP.y = canvas.height / 2;
+        ballP.dx = direction * 5 * (Math.random() < 0.5 ? 1 : -1); 
+        ballP.dy = 5 * (Math.random() < 0.5 ? 1 : -1);
+    }
+
+    function drawPong() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.strokeStyle = '#3a0058';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0);
+        ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#ff00ff';
+        ctx.fillRect(0, player1P.y, PADDLE_WIDTH_P, PADDLE_HEIGHT_P);
+        
+        ctx.fillStyle = '#a450ff'; 
+        ctx.fillRect(canvas.width - PADDLE_WIDTH_P, player2P.y, PADDLE_WIDTH_P, PADDLE_HEIGHT_P);
+
+        ctx.fillStyle = '#5aff8d';
+        ctx.beginPath();
+        ctx.arc(ballP.x, ballP.y, BALL_SIZE_P / 2, 0, Math.PI * 2);
+        ctx.fill();
+        
+        if (isPaused || isGameOver) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused) {
+                ctx.fillText('PAUSED', canvas.width / 2 - 70, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                ctx.fillText('P1: ' + player1P.score + ' | AI: ' + player2P.score, canvas.width / 2 - 120, canvas.height / 2 + 30);
+            }
+        }
+    }
+
+    function updatePong() {
+        if (isPaused || isGameOver) return;
+
+        // Player 1 movement 
+        player1P.y += player1P.dy;
+        player1P.y = Math.max(0, Math.min(canvas.height - PADDLE_HEIGHT_P, player1P.y));
+        
+        // AI movement
+        const paddleCenter = player2P.y + PADDLE_HEIGHT_P / 2;
+        const targetY = ballP.y;
+
+        if (paddleCenter < targetY - 10) { 
+            player2P.y += AI_SPEED_P;
+        } else if (paddleCenter > targetY + 10) {
+            player2P.y -= AI_SPEED_P;
+        }
+        player2P.y = Math.max(0, Math.min(canvas.height - PADDLE_HEIGHT_P, player2P.y));
+
+        ballP.x += ballP.dx;
+        ballP.y += ballP.dy;
+
+        // Wall collision (Top/Bottom)
+        if (ballP.y < BALL_SIZE_P / 2 || ballP.y > canvas.height - BALL_SIZE_P / 2) {
+            ballP.dy *= -1;
+        }
+
+        // Paddle 1 collision (Left)
+        if (ballP.x < PADDLE_WIDTH_P + BALL_SIZE_P / 2 && 
+            ballP.y > player1P.y && 
+            ballP.y < player1P.y + PADDLE_HEIGHT_P &&
+            ballP.dx < 0) {
+            ballP.dx *= -1.05;
+            ballP.dx = Math.min(ballP.dx, 15);
+        }
+
+        // Paddle 2 collision (Right)
+        if (ballP.x > canvas.width - PADDLE_WIDTH_P - BALL_SIZE_P / 2 && 
+            ballP.y > player2P.y && 
+            ballP.y < player2P.y + PADDLE_HEIGHT_P &&
+            ballP.dx > 0) {
+            ballP.dx *= -1.05;
+            ballP.dx = Math.max(ballP.dx, -15);
+        }
+
+        // Scoring
+        if (ballP.x < 0) {
+            player2P.score++;
+            document.getElementById('game-score2').textContent = player2P.score;
+            if (player2P.score >= 5) { 
+                clearInterval(gameLoopInterval);
+                isGameOver = true;
+                paddleActionButton.textContent = 'PLAY AGAIN';
+            } else {
+                resetPongBall(1);
+            }
+        }
+        
+        if (ballP.x > canvas.width) {
+            player1P.score++;
+            document.getElementById('game-score1').textContent = player1P.score;
+            if (player1P.score >= 5) {
+                clearInterval(gameLoopInterval);
+                isGameOver = true;
+                paddleActionButton.textContent = 'PLAY AGAIN';
+            } else {
+                resetPongBall(-1);
+            }
+        }
+    }
+    
+    function pongGameLoop() {
+        updatePong();
+        drawPong();
+    }
+    
+    function setPongPaddleMovement(direction) {
+        if (isGameOver) { initPongGame(); return; }
+        if (isPaused) { isPaused = false; paddleActionButton.textContent = '⏸️'; } // Unpause
+        player1P.dy = direction * PADDLE_SPEED_P;
+    }
+    
+    function stopPongPaddleMovement() {
+        player1P.dy = 0;
+    }
+    
+    function togglePongPause() {
+        if (isGameOver) { initPongGame(); return; }
+        
+        isPaused = !isPaused;
+        paddleActionButton.textContent = isPaused ? '▶️' : '⏸️';
+    }
+
+
+    // =========================================================
+    //                    5. GAME 3: BREAKOUT LOGIC 
+    // =========================================================
+
+    const PADDLE_WIDTH_B = 60;
+    const PADDLE_HEIGHT_B = 10;
+    const BRICK_ROW_COUNT = 5;
+    const BRICK_COLUMN_COUNT = 8;
+    const BRICK_WIDTH = (380 / BRICK_COLUMN_COUNT) - 2;
+    const BRICK_HEIGHT = 15;
+    const BALL_SIZE_B = 8;
+    const PADDLE_SPEED_B = 8;
+    
+    let paddleB = { x: 380 / 2 - PADDLE_WIDTH_B / 2, dx: 0 };
+    let ballB = {};
+    let bricks = [];
+    let breakoutScore = 0;
+    let breakoutLives = 3;
+    let ballReleased = false; 
+
+    function initBricks() {
+        bricks = [];
+        for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+            bricks[c] = [];
+            for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                bricks[c][r] = { x: 0, y: 0, status: 1 };
+            }
+        }
+    }
+
+    function resetBreakoutBall() {
+        ballB = {
+            x: paddleB.x + PADDLE_WIDTH_B / 2, 
+            y: canvas.height - 30,
+            dx: 0, 
+            dy: 0
+        };
+        paddleB.x = canvas.width / 2 - PADDLE_WIDTH_B / 2;
+        ballReleased = false; 
+    }
+
+    function initBreakoutGame() {
+        breakoutScore = 0;
+        breakoutLives = 3;
+        isGameOver = false;
+        isPaused = true; 
+        document.getElementById('game-score').textContent = breakoutScore;
+        document.getElementById('breakout-lives').textContent = breakoutLives;
+        
+        initBricks();
+        resetBreakoutBall();
+
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(breakoutGameLoop, 15);
+    }
+    
+    function launchBall() {
+        if (isGameOver) { initBreakoutGame(); return; }
+        
+        if (!ballReleased) {
+            ballB.dx = 3 * (Math.random() < 0.5 ? 1 : -1); 
+            ballB.dy = -3;
+            ballReleased = true;
+            isPaused = false; 
+            paddleActionButton.textContent = '⏸️';
+        } else {
+             toggleBreakoutPause();
+        }
+    }
+
+
+    function drawBricks() {
+        for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+            for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                if (bricks[c][r].status === 1) {
+                    const brickX = (c * (BRICK_WIDTH + 2)) + 1;
+                    const brickY = (r * (BRICK_HEIGHT + 2)) + 10;
+                    bricks[c][r].x = brickX;
+                    bricks[c][r].y = brickY;
+                    
+                    ctx.fillStyle = r % 2 === 0 ? '#ff00ff' : '#a450ff';
+                    ctx.fillRect(brickX, brickY, BRICK_WIDTH, BRICK_HEIGHT);
+                }
+            }
+        }
+    }
+
+    function detectCollision() {
+        for (let c = 0; c < BRICK_COLUMN_COUNT; c++) {
+            for (let r = 0; r < BRICK_ROW_COUNT; r++) {
+                const b = bricks[c][r];
+                if (b.status === 1) {
+                    if (ballB.x > b.x && ballB.x < b.x + BRICK_WIDTH && 
+                        ballB.y > b.y && ballB.y < b.y + BRICK_HEIGHT) {
+                        ballB.dy *= -1; 
+                        b.status = 0;
+                        breakoutScore += 10;
+                        document.getElementById('game-score').textContent = breakoutScore;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    function updateBreakout() {
+        if (isPaused || isGameOver) return;
+        
+        // 1. Paddle Movement
+        paddleB.x += paddleB.dx;
+        if (paddleB.x < 0) paddleB.x = 0;
+        if (paddleB.x + PADDLE_WIDTH_B > canvas.width) paddleB.x = canvas.width - PADDLE_WIDTH_B;
+        
+        if (!ballReleased) {
+            // Ball sticks to paddle before launch
+            ballB.x = paddleB.x + PADDLE_WIDTH_B / 2;
+            return;
+        }
+        
+        // 2. Move Ball
+        ballB.x += ballB.dx;
+        ballB.y += ballB.dy;
+
+        // 3. Wall Collision
+        if (ballB.x + ballB.dx > canvas.width - BALL_SIZE_B / 2 || ballB.x + ballB.dx < BALL_SIZE_B / 2) {
+            ballB.dx *= -1;
+        }
+        if (ballB.y + ballB.dy < BALL_SIZE_B / 2) {
+            ballB.dy *= -1;
+        } 
+        
+        // 4. Lose Life (Bottom wall)
+        if (ballB.y + ballB.dy > canvas.height - BALL_SIZE_B / 2) {
+            breakoutLives--;
+            document.getElementById('breakout-lives').textContent = breakoutLives;
+            if (breakoutLives === 0) {
+                clearInterval(gameLoopInterval);
+                isGameOver = true;
+                paddleActionButton.textContent = 'PLAY AGAIN';
+            } else {
+                resetBreakoutBall();
+                isPaused = true;
+                paddleActionButton.textContent = '▶️'; 
+            }
+        }
+
+        // 5. Paddle Collision 
+        if (ballB.y + BALL_SIZE_B / 2 > canvas.height - PADDLE_HEIGHT_B - 5 && 
+            ballB.x > paddleB.x && ballB.x < paddleB.x + PADDLE_WIDTH_B && ballB.dy > 0) {
+            
+            const relativeIntersectX = (paddleB.x + (PADDLE_WIDTH_B / 2)) - ballB.x;
+            const normalizedRelativeIntersectionX = relativeIntersectX / (PADDLE_WIDTH_B / 2);
+            const bounceAngle = normalizedRelativeIntersectionX * (Math.PI / 3); 
+            
+            ballB.dx = -Math.sin(bounceAngle) * 5; 
+            ballB.dy = -Math.cos(bounceAngle) * 5;
+        }
+
+        // 6. Brick Collision
+        detectCollision();
+
+        // 7. Win Condition
+        const remainingBricks = bricks.flat().filter(b => b.status === 1).length;
+        if (remainingBricks === 0) {
+            clearInterval(gameLoopInterval);
+            isGameOver = true;
+            paddleActionButton.textContent = 'WINNER';
+        }
+    }
+
+    function drawBreakout() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        drawBricks();
+
+        ctx.fillStyle = '#5aff8d';
+        ctx.fillRect(paddleB.x, canvas.height - PADDLE_HEIGHT_B, PADDLE_WIDTH_B, PADDLE_HEIGHT_B);
+
+        ctx.fillStyle = '#ff00ff';
+        ctx.beginPath();
+        ctx.arc(ballB.x, ballB.y, BALL_SIZE_B / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isPaused || isGameOver || !ballReleased) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused && ballReleased) { 
+                ctx.fillText('PAUSED', canvas.width / 2 - 70, canvas.height / 2);
+            } else if (!ballReleased && !isGameOver) { 
+                ctx.fillText('PRESS TO LAUNCH', canvas.width / 2 - 140, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                if (breakoutLives === 0) {
+                     ctx.fillText('SCORE: ' + breakoutScore, canvas.width / 2 - 70, canvas.height / 2 + 30);
+                } else {
+                     ctx.fillText('YOU WIN!', canvas.width / 2 - 90, canvas.height / 2 + 30);
+                }
+            }
+        }
+    }
+
+    function breakoutGameLoop() {
+        updateBreakout();
+        drawBreakout();
+    }
+    
+    function setBreakoutPaddleMovement(direction) {
+        if (isGameOver) { initBreakoutGame(); return; }
+        if (!ballReleased) return; // Only allow movement after launch
+        if (isPaused) { isPaused = false; paddleActionButton.textContent = '⏸️'; } // Unpause
+        paddleB.dx = direction * PADDLE_SPEED_B;
+    }
+    
+    function stopBreakoutPaddleMovement() {
+        paddleB.dx = 0;
+    }
+    
+    function toggleBreakoutPause() {
+        if (isGameOver) { initBreakoutGame(); return; }
+        
+        isPaused = !isPaused;
+        paddleActionButton.textContent = isPaused ? '▶️' : '⏸️';
+    }
+
+
+    // =========================================================
+    //                    6. GAME 4: PACMAN LOGIC (UPDATED GHOST AI)
+    // =========================================================
+    
+    const TILE_SIZE_PAC = 20;
+    const PACMAN_SPEED = 3; 
+    const GHOST_SPEED = 2.5; // Slightly slower than Pacman
+    let pacman = {};
+    let ghost = {}; // Simple Blinky ghost
+    let pacmanScore = 0;
+    let pacmanLives = 3; 
+    let pacmanMap = [];
+    let currentDirectionPac = { dx: 0, dy: 0 }; 
+    let nextDirectionPac = { dx: 0, dy: 0 }; 
+    
+    const initialPacmanMap = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,1],
+        [1,2,1,1,2,1,1,1,2,1,2,1,1,1,2,1,1,2,1],
+        [1,2,1,1,2,1,2,2,2,2,2,2,2,1,2,1,1,2,1],
+        [1,2,2,2,2,2,2,1,1,1,1,1,2,2,2,2,2,2,1],
+        [1,2,1,1,2,1,2,2,2,2,2,2,2,1,2,1,1,2,1],
+        [1,2,2,2,2,1,2,1,1,1,1,1,2,1,2,2,2,2,1],
+        [1,1,1,1,2,1,2,2,2,2,2,2,2,1,2,1,1,1,1],
+        [0,0,0,1,2,1,2,1,0,0,0,1,2,1,2,1,0,0,0], // Ghost House Area
+        [1,1,1,1,2,2,2,1,0,0,0,1,2,2,2,1,1,1,1],
+        [1,2,2,2,2,1,2,1,1,1,1,1,2,1,2,2,2,2,1],
+        [1,2,1,1,2,1,2,2,2,2,2,2,2,1,2,1,1,2,1],
+        [1,2,2,2,2,2,2,1,1,1,1,1,2,2,2,2,2,2,1],
+        [1,2,1,1,2,1,2,2,2,2,2,2,2,1,2,1,1,2,1],
+        [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1], // Pacman Start is row 14, col 9
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const PACMAN_START_POS = { x: 9 * TILE_SIZE_PAC + TILE_SIZE_PAC / 2, y: 14 * TILE_SIZE_PAC + TILE_SIZE_PAC / 2 };
+    const GHOST_START_POS = { x: 9 * TILE_SIZE_PAC + TILE_SIZE_PAC / 2, y: 8 * TILE_SIZE_PAC + TILE_SIZE_PAC / 2 }; 
+    
+    // New variables for Ghost AI
+    const CHASE_RANGE = 100; // Distance in pixels to start chasing
+    let ghostMode = 'random'; // 'random' or 'chase'
+    let lastGhostTile = { col: -1, row: -1 }; // To prevent immediate 180 turn
+
+
+    function initPacmanGame() {
+        pacmanScore = 0;
+        pacmanLives = 3; 
+        isGameOver = false;
+        isPaused = true;
+        document.getElementById('game-score').textContent = pacmanScore;
+        document.getElementById('pacman-lives').textContent = pacmanLives;
+        
+        resetPacmanAndGhost();
+
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(pacmanGameLoop, 25);
+    }
+    
+    function resetPacmanAndGhost() {
+        pacman = { 
+            x: PACMAN_START_POS.x, 
+            y: PACMAN_START_POS.y, 
+            dx: 0, dy: 0, radius: 8, angle1: 0.2, angle2: 1.8 
+        };
+        ghost = {
+            x: GHOST_START_POS.x,
+            y: GHOST_START_POS.y,
+            dx: GHOST_SPEED, dy: 0, radius: 8, color: '#ff8080' // Start with roaming color
+        };
+        pacmanMap = JSON.parse(JSON.stringify(initialPacmanMap));
+        currentDirectionPac = { dx: 0, dy: 0 }; // Start static when paused
+        nextDirectionPac = { dx: 0, dy: 0 }; 
+        
+        // Ghost AI resets
+        ghostMode = 'random';
+        lastGhostTile = { col: -1, row: -1 }; 
+    }
+
+    function drawPacmanMap() {
+        for (let r = 0; r < pacmanMap.length; r++) {
+            for (let c = 0; c < pacmanMap[r].length; c++) {
+                const x = c * TILE_SIZE_PAC;
+                const y = r * TILE_SIZE_PAC;
+
+                if (pacmanMap[r][c] === 1) { 
+                    ctx.fillStyle = '#6c29a8';
+                    ctx.fillRect(x, y, TILE_SIZE_PAC, TILE_SIZE_PAC);
+                    ctx.strokeStyle = '#a450ff';
+                    ctx.strokeRect(x, y, TILE_SIZE_PAC, TILE_SIZE_PAC);
+                } else if (pacmanMap[r][c] === 2) { 
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(x + TILE_SIZE_PAC/2, y + TILE_SIZE_PAC/2, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    }
+
+    function drawPacman() {
+        let angle = Math.atan2(currentDirectionPac.dy, currentDirectionPac.dx);
+        // If stopped, keep the last known angle or a default (e.g., right)
+        if (currentDirectionPac.dx === 0 && currentDirectionPac.dy === 0) {
+            // Keep the angle based on nextDirectionPac if set, otherwise default to left/right 
+            if (nextDirectionPac.dx !== 0 || nextDirectionPac.dy !== 0) {
+                 angle = Math.atan2(nextDirectionPac.dy, nextDirectionPac.dx);
+            } else {
+                 angle = Math.PI; // Default to facing left (for the initial state)
+            }
+        }
+
+        if (currentDirectionPac.dx !== 0 || currentDirectionPac.dy !== 0) {
+            pacman.angle1 += 0.1;
+            if (pacman.angle1 > 0.5) pacman.angle1 = 0.1;
+        }
+
+        const openAngle = pacman.angle1 * Math.PI;
+        
+        ctx.fillStyle = '#ffde00'; 
+        ctx.beginPath();
+        ctx.arc(pacman.x, pacman.y, pacman.radius, angle + openAngle, angle + 2 * Math.PI - openAngle);
+        ctx.lineTo(pacman.x, pacman.y);
+        ctx.fill();
+    }
+    
+    function drawGhost(g) {
+        ctx.fillStyle = g.color;
+        
+        // Draw main body
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.radius, Math.PI, 0); 
+        ctx.rect(g.x - g.radius, g.y, g.radius * 2, g.radius);
+        
+        // Add "feet" - simple blocks
+        const footSize = g.radius / 3;
+        ctx.fillRect(g.x - g.radius, g.y + g.radius - footSize, footSize, footSize);
+        ctx.fillRect(g.x - footSize / 2, g.y + g.radius - footSize, footSize, footSize);
+        ctx.fillRect(g.x + g.radius - footSize, g.y + g.radius - footSize, footSize, footSize);
+
+        ctx.fill();
+
+        // Draw eyes
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(g.x - g.radius / 3, g.y, g.radius / 4, 0, Math.PI * 2);
+        ctx.arc(g.x + g.radius / 3, g.y, g.radius / 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'black';
+        ctx.beginPath();
+        ctx.arc(g.x - g.radius / 3 + g.dx / 4, g.y + g.dy / 4, g.radius / 8, 0, Math.PI * 2);
+        ctx.arc(g.x + g.radius / 3 + g.dx / 4, g.y + g.dy / 4, g.radius / 8, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+
+    /**
+     * Checks if moving to a future position will cause a collision with a wall (1).
+     */
+    function canMove(x, y, dx, dy, radius) {
+        if (dx === 0 && dy === 0) return true;
+        
+        const testX = x + dx;
+        const testY = y + dy;
+        const R = radius - 1; 
+        
+        // Check points around the perimeter projected forward
+        const points = [
+            { x: testX + R * Math.sign(dx) * 0.9, y: testY + R * Math.sign(dy) * 0.9 }, 
+            { x: testX + R, y: testY + R },
+            { x: testX + R, y: testY - R },
+            { x: testX - R, y: testY + R },
+            { x: testX - R, y: testY - R }
+        ];
+
+        for (const p of points) {
+            const gridCol = Math.floor(p.x / TILE_SIZE_PAC);
+            const gridRow = Math.floor(p.y / TILE_SIZE_PAC);
+
+            if (gridRow >= 0 && gridRow < pacmanMap.length && gridCol >= 0 && gridCol < pacmanMap[0].length) {
+                if (pacmanMap[gridRow][gridCol] === 1) {
+                    return false; 
+                }
+            }
+        }
+        return true;
+    }
+
+    // Reuseable function for Pacman's movement check
+    function canMovePacman(x, y, dx, dy) {
+        return canMove(x, y, dx, dy, pacman.radius);
+    }
+    
+    // Reuseable function for Ghost's movement check
+    function canMoveGhost(x, y, dx, dy) {
+        return canMove(x, y, dx, dy, ghost.radius);
+    }
+    
+    /**
+     * Handles the single press from D-Pad to set the next desired direction.
+     */
+    function handlePacmanDirection(direction) {
+        if (isGameOver) { initPacmanGame(); return; }
+        
+        let new_dx = 0;
+        let new_dy = 0;
+        if (direction === 'up') new_dy = -PACMAN_SPEED;
+        else if (direction === 'down') new_dy = PACMAN_SPEED;
+        else if (direction === 'left') new_dx = -PACMAN_SPEED;
+        else if (direction === 'right') new_dx = PACMAN_SPEED;
+
+        // 1. Set the pending next direction
+        nextDirectionPac.dx = new_dx;
+        nextDirectionPac.dy = new_dy;
+        
+        // 2. IMMEDIATE UNPAUSE / START MOVEMENT
+        if (isPaused) {
+            currentDirectionPac.dx = new_dx; 
+            currentDirectionPac.dy = new_dy;
+            nextDirectionPac.dx = 0;         
+            nextDirectionPac.dy = 0;
+            isPaused = false; 
+            dpadActionButton.textContent = '⏸️';
+        }
+    }
+
+    function updatePacman() {
+        if (isPaused || isGameOver) return;
+        
+        const tileCol = Math.floor(pacman.x / TILE_SIZE_PAC);
+        const tileRow = Math.floor(pacman.y / TILE_SIZE_PAC);
+        const center_x = tileCol * TILE_SIZE_PAC + TILE_SIZE_PAC / 2;
+        const center_y = tileRow * TILE_SIZE_PAC + TILE_SIZE_PAC / 2;
+        const tolerance = PACMAN_SPEED; 
+
+        // 1. Try to switch direction (Cornering logic)
+        if (nextDirectionPac.dx !== 0 || nextDirectionPac.dy !== 0) {
+            if (Math.abs(pacman.x - center_x) <= tolerance && Math.abs(pacman.y - center_y) <= tolerance) {
+                 
+                const projectedX = center_x;
+                const projectedY = center_y;
+                
+                 if (canMovePacman(projectedX, projectedY, nextDirectionPac.dx, nextDirectionPac.dy)) {
+                    // Snap to center and change direction
+                    pacman.x = center_x;
+                    pacman.y = center_y;
+                    
+                    currentDirectionPac.dx = nextDirectionPac.dx;
+                    currentDirectionPac.dy = nextDirectionPac.dy;
+                    nextDirectionPac.dx = 0;
+                    nextDirectionPac.dy = 0;
+                }
+            }
+        }
+        
+        // 2. Main Movement
+        if (canMovePacman(pacman.x, pacman.y, currentDirectionPac.dx, currentDirectionPac.dy)) {
+            pacman.x += currentDirectionPac.dx;
+            pacman.y += currentDirectionPac.dy;
+        } else {
+            currentDirectionPac.dx = 0;
+            currentDirectionPac.dy = 0;
+        }
+        
+        // 3. Teleportation
+        const mapWidth = pacmanMap[0].length * TILE_SIZE_PAC;
+        if (pacman.x < -pacman.radius) pacman.x = mapWidth + pacman.radius;
+        else if (pacman.x > mapWidth + pacman.radius) pacman.x = -pacman.radius;
+
+
+        // 4. Eat Dot
+        const eatCol = Math.floor(pacman.x / TILE_SIZE_PAC);
+        const eatRow = Math.floor(pacman.y / TILE_SIZE_PAC);
+        
+        if (pacmanMap[eatRow] && pacmanMap[eatRow][eatCol] === 2) {
+            pacmanMap[eatRow][eatCol] = 0;
+            pacmanScore += 10;
+            document.getElementById('game-score').textContent = pacmanScore;
+            
+            if (pacmanMap.flat().filter(tile => tile === 2).length === 0) {
+                clearInterval(gameLoopInterval);
+                isGameOver = true;
+                dpadActionButton.textContent = 'WINNER';
+            }
+        }
+    }
+    
+    /**
+     * Ghost AI: Switches between Random Roam and Chase mode.
+     */
+    function updateGhost() {
+        if (isPaused || isGameOver) return;
+        
+        const ghostTileCol = Math.floor(ghost.x / TILE_SIZE_PAC);
+        const ghostTileRow = Math.floor(ghost.y / TILE_SIZE_PAC);
+        const center_x = ghostTileCol * TILE_SIZE_PAC + TILE_SIZE_PAC / 2;
+        const center_y = ghostTileRow * TILE_SIZE_PAC + TILE_SIZE_PAC / 2;
+        const tolerance = GHOST_SPEED; 
+        
+        // 1. Determine Ghost Mode (Chase or Random)
+        const dx_pac = pacman.x - ghost.x;
+        const dy_pac = pacman.y - ghost.y;
+        const distanceToPacman = Math.sqrt(dx_pac * dx_pac + dy_pac * dy_pac);
+
+        if (distanceToPacman < CHASE_RANGE) {
+            ghostMode = 'chase';
+            ghost.color = '#ff0000'; // Red for chasing
+        } else {
+            ghostMode = 'random';
+            ghost.color = '#ff8080'; // Lighter color for roaming
+        }
+
+
+        // 2. Decide on New Direction when centered on a tile
+        if (Math.abs(ghost.x - center_x) <= tolerance && Math.abs(ghost.y - center_y) <= tolerance) {
+            
+            // Only re-evaluate if we moved to a new tile center
+            if (ghostTileCol !== lastGhostTile.col || ghostTileRow !== lastGhostTile.row) {
+                
+                ghost.x = center_x; // Snap to center
+                ghost.y = center_y;
+                
+                const possibleMoves = [];
+                const directions = [
+                    { dx: GHOST_SPEED, dy: 0 }, { dx: -GHOST_SPEED, dy: 0 },
+                    { dx: 0, dy: GHOST_SPEED }, { dx: 0, dy: -GHOST_SPEED }
+                ];
+                
+                // --- Collect Valid Moves (Prevent 180 degree turns)---
+                directions.forEach(move => {
+                    if ((move.dx !== -ghost.dx || move.dy !== -ghost.dy) && canMoveGhost(center_x, center_y, move.dx, move.dy)) {
+                        possibleMoves.push(move);
+                    }
+                });
+                
+                let bestMove = null;
+                
+                if (ghostMode === 'chase' && possibleMoves.length > 0) {
+                    // Chase Logic: Pick the move that minimizes distance to Pacman
+                    let minDistance = Infinity;
+                    
+                    possibleMoves.forEach(move => {
+                        const nextX = center_x + move.dx * TILE_SIZE_PAC / GHOST_SPEED; // Project one tile forward
+                        const nextY = center_y + move.dy * TILE_SIZE_PAC / GHOST_SPEED;
+                        const dist = Math.sqrt((pacman.x - nextX)**2 + (pacman.y - nextY)**2);
+                        
+                        if (dist < minDistance) {
+                            minDistance = dist;
+                            bestMove = move;
+                        }
+                    });
+                } 
+                
+                if (ghostMode === 'random' || !bestMove) {
+                    // Random Logic: If roaming or chase logic failed, pick a random valid move
+                    if (possibleMoves.length > 0) {
+                        bestMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                    } else if (ghost.dx !== 0 || ghost.dy !== 0) {
+                        // Forced 180 turn if completely blocked
+                        bestMove = { dx: -ghost.dx, dy: -ghost.dy };
+                    }
+                }
+
+                if (bestMove) {
+                    ghost.dx = bestMove.dx;
+                    ghost.dy = bestMove.dy;
+                } else {
+                    ghost.dx = 0;
+                    ghost.dy = 0;
+                }
+                
+                lastGhostTile = { col: ghostTileCol, row: ghostTileRow };
+            }
+        }
+        
+
+        // 3. Main Movement
+        if (canMoveGhost(ghost.x, ghost.y, ghost.dx, ghost.dy)) {
+            ghost.x += ghost.dx;
+            ghost.y += ghost.dy;
+        } else {
+            // Stop movement if hit a wall mid-tile, force re-evaluation in the next loop 
+            ghost.dx = 0;
+            ghost.dy = 0;
+        }
+        
+        // 4. Teleportation (Keep the same)
+        const mapWidth = pacmanMap[0].length * TILE_SIZE_PAC;
+        if (ghost.x < -ghost.radius) ghost.x = mapWidth + ghost.radius;
+        else if (ghost.x > mapWidth + ghost.radius) ghost.x = -ghost.radius;
+    }
+    
+    function checkGhostCollision() {
+        const dx = pacman.x - ghost.x;
+        const dy = pacman.y - ghost.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        // Collision radius check
+        if (distance < pacman.radius + ghost.radius - 5) {
+            pacmanLives--;
+            document.getElementById('pacman-lives').textContent = pacmanLives;
+            
+            if (pacmanLives <= 0) {
+                clearInterval(gameLoopInterval);
+                isGameOver = true;
+                dpadActionButton.textContent = 'GAME OVER';
+            } else {
+                // Reset positions and pause briefly
+                pacman.x = PACMAN_START_POS.x;
+                pacman.y = PACMAN_START_POS.y;
+                ghost.x = GHOST_START_POS.x;
+                ghost.y = GHOST_START_POS.y;
+                currentDirectionPac = { dx: 0, dy: 0 };
+                nextDirectionPac = { dx: 0, dy: 0 };
+                isPaused = true;
+                dpadActionButton.textContent = '▶️';
+            }
+        }
+    }
+
+
+    function pacmanGameLoop() {
+        updatePacman();
+        updateGhost();
+        checkGhostCollision();
+        
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawPacmanMap();
+        drawPacman();
+        drawGhost(ghost);
+        
+        if (isPaused || isGameOver) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused) {
+                ctx.fillText('PRESS ANY D-PAD TO START', canvas.width / 2 - 180, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                ctx.fillText('SCORE: ' + pacmanScore, canvas.width / 2 - 70, canvas.height / 2 + 30);
+            }
+        }
+    }
+    
+    function togglePacmanPause() {
+        if (isGameOver) { initPacmanGame(); return; }
+        
+        isPaused = !isPaused;
+        dpadActionButton.textContent = isPaused ? '▶️' : '⏸️';
+    }
+
+
+    // =========================================================
+    //                    7. GAME 5: TETRIS LOGIC 
+    // =========================================================
+
+    const COLS = 10;
+    const ROWS = 20;
+    const TILE_SIZE_T = 380 / COLS;
+    
+    let board;
+    let currentPiece;
+    let tetrisScore = 0;
+    let linesCleared = 0;
+    let dropCounter = 0;
+    let currentDropInterval = 60; 
+
+    const tetrominoes = [
+        { shape: [[0,0,1],[1,1,1],[0,0,0]], color: '#ff00ff' }, // L
+        { shape: [[1,0,0],[1,1,1],[0,0,0]], color: '#a450ff' }, // J
+        { shape: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], color: '#5aff8d' }, // I
+        { shape: [[1,1],[1,1]], color: '#ffde00' }, // O
+        { shape: [[0,1,1],[1,1,0],[0,0,0]], color: '#00ffff' }, // S
+        { shape: [[1,1,0],[0,1,1],[0,0,0]], color: '#ff5a00' }  // Z
+    ];
+
+    function createBoard() {
+        return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    }
+
+    function createPiece() {
+        const type = tetrominoes[Math.floor(Math.random() * tetrominoes.length)];
+        return {
+            x: Math.floor(COLS / 2) - Math.floor(type.shape[0].length / 2),
+            y: -type.shape.length + 1, 
+            shape: type.shape,
+            color: type.color
+        };
+    }
+
+    function initTetrisGame() {
+        tetrisScore = 0;
+        linesCleared = 0;
+        isGameOver = false;
+        isPaused = true;
+        board = createBoard();
+        currentPiece = createPiece();
+        dropCounter = 0;
+        document.getElementById('game-score').textContent = tetrisScore;
+        document.getElementById('tetris-lines').textContent = linesCleared;
+
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(tetrisGameLoop, 25);
+    }
+    
+    function drawBoard() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        for (let y = 0; y < ROWS; y++) {
+            for (let x = 0; x < COLS; x++) {
+                if (board[y][x]) {
+                    drawTile(x, y, board[y][x]);
+                }
+            }
+        }
+    }
+
+    function drawTile(x, y, color) {
+        if (y < 0) return; 
+        ctx.fillStyle = color;
+        ctx.fillRect(x * TILE_SIZE_T, y * TILE_SIZE_T, TILE_SIZE_T, TILE_SIZE_T);
+        ctx.strokeStyle = '#0d012e';
+        ctx.strokeRect(x * TILE_SIZE_T, y * TILE_SIZE_T, TILE_SIZE_T, TILE_SIZE_T);
+    }
+    
+    function drawPiece() {
+        currentPiece.shape.forEach((row, y) => {
+            row.forEach((value, x) => {
+                if (value) {
+                    drawTile(currentPiece.x + x, currentPiece.y + y, currentPiece.color);
+                }
+            });
+        });
+    }
+    
+    function isValidMove(newPiece) {
+        for (let y = 0; y < newPiece.shape.length; y++) {
+            for (let x = 0; x < newPiece.shape[y].length; x++) {
+                if (newPiece.shape[y][x]) {
+                    const boardX = newPiece.x + x;
+                    const boardY = newPiece.y + y;
+
+                    if (boardX < 0 || boardX >= COLS) {
+                        return false; 
+                    }
+                    if (boardY >= ROWS) {
+                         return false; 
+                    }
+                    if (boardY >= 0 && board[boardY][boardX]) {
+                        return false; 
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    function dropPiece(isManual = false) {
+        if (isPaused || isGameOver) return;
+        
+        const nextY = currentPiece.y + 1;
+        const newPiece = { ...currentPiece, y: nextY };
+        
+        if (isValidMove(newPiece)) {
+            currentPiece.y = nextY;
+            if (isManual) dropCounter = 0; 
+        } else {
+            lockPiece();
+            currentPiece = createPiece();
+            if (!isValidMove(currentPiece)) {
+                isGameOver = true;
+                clearInterval(gameLoopInterval);
+                tetrisActionButton.textContent = 'GAME OVER';
+            }
+        }
+    }
+
+    function lockPiece() {
+        currentPiece.shape.forEach((row, y) => {
+            row.forEach((value, x) => {
+                if (value) {
+                    if (currentPiece.y + y >= 0) {
+                        board[currentPiece.y + y][currentPiece.x + x] = currentPiece.color;
+                    }
+                }
+            });
+        });
+        clearLines();
+    }
+
+    function clearLines() {
+        let linesRemoved = 0;
+        for (let y = ROWS - 1; y >= 0; y--) {
+            if (board[y].every(cell => cell !== 0)) {
+                board.splice(y, 1); 
+                board.unshift(Array(COLS).fill(0)); 
+                y++; 
+                linesRemoved++;
+            }
+        }
+        if (linesRemoved > 0) {
+            tetrisScore += [0, 100, 300, 500, 800][linesRemoved];
+            linesCleared += linesRemoved;
+            document.getElementById('game-score').textContent = tetrisScore;
+            document.getElementById('tetris-lines').textContent = linesCleared;
+        }
+    }
+    
+    function rotate(matrix) {
+        const N = matrix.length - 1;
+        const result = matrix.map((row, i) => row.map((val, j) => matrix[N - j][i]));
+        return result;
+    }
+
+    function hardDrop() {
+        if (isPaused || isGameOver) return;
+        
+        let dropDistance = 0;
+        while(isValidMove({ ...currentPiece, y: currentPiece.y + dropDistance + 1 })) {
+            dropDistance++;
+        }
+        currentPiece.y += dropDistance;
+        tetrisScore += dropDistance * 2;
+        document.getElementById('game-score').textContent = tetrisScore;
+
+        dropPiece(); 
+    }
+
+    function move(direction) {
+        if (isGameOver) { initTetrisGame(); return; }
+        if (isPaused) { isPaused = false; tetrisActionButton.textContent = '⏸️'; } // Unpause
+        
+        const newX = currentPiece.x + direction;
+        const newPiece = { ...currentPiece, x: newX };
+        if (isValidMove(newPiece)) {
+            currentPiece.x = newX;
+        }
+    }
+
+    function tetrisGameLoop() {
+        if (isPaused || isGameOver) {
+            drawBoard();
+            if (currentPiece) drawPiece(); 
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused) {
+                ctx.fillText('PAUSED / PRESS ▶️', canvas.width / 2 - 140, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                ctx.fillText('SCORE: ' + tetrisScore, canvas.width / 2 - 70, canvas.height / 2 + 30);
+            }
+            return;
+        }
+        
+        dropCounter++;
+        if (dropCounter >= currentDropInterval) {
+            dropPiece();
+            dropCounter = 0;
+        }
+        
+        drawBoard();
+        drawPiece();
+    }
+
+    function toggleTetrisPause() {
+        if (isGameOver) { initTetrisGame(); return; }
+        
+        isPaused = !isPaused;
+        tetrisActionButton.textContent = isPaused ? '▶️' : '⏸️';
+    }
+
+
+    // =========================================================
+    //                    8. GAME 6: SPACE SHOOTER LOGIC 
+    // =========================================================
+
+    const SHIP_SIZE = 20;
+    const SHIP_SPEED = 6;
+    let ship;
+    let bullets;
+    let enemies;
+    let shooterScore = 0;
+    let shooterLives = 3;
+    let enemySpawnCounter = 0;
+    const ENEMY_SPAWN_RATE = 100;
+
+    function initShooterGame() {
+        shooterScore = 0;
+        shooterLives = 3;
+        isGameOver = false;
+        isPaused = true;
+        ship = { x: canvas.width / 2, y: canvas.height - 30, dx: 0 };
+        bullets = [];
+        enemies = [];
+        enemySpawnCounter = 0;
+        
+        document.getElementById('game-score').textContent = shooterScore;
+        document.getElementById('shooter-lives').textContent = shooterLives;
+
+        if (gameLoopInterval) clearInterval(gameLoopInterval);
+        gameLoopInterval = setInterval(shooterGameLoop, 20);
+    }
+    
+    function drawShip() {
+        ctx.fillStyle = '#ff00ff';
+        ctx.beginPath();
+        ctx.moveTo(ship.x, ship.y - SHIP_SIZE / 2);
+        ctx.lineTo(ship.x - SHIP_SIZE / 2, ship.y + SHIP_SIZE / 2);
+        ctx.lineTo(ship.x + SHIP_SIZE / 2, ship.y + SHIP_SIZE / 2);
+        ctx.closePath();
+        ctx.fill();
+    }
+    
+    function drawBullets() {
+        ctx.fillStyle = '#5aff8d';
+        bullets.forEach(b => {
+            ctx.fillRect(b.x - 2, b.y - 5, 4, 10);
+        });
+    }
+
+    function drawEnemies() {
+        ctx.fillStyle = '#ffde00';
+        enemies.forEach(e => {
+            ctx.fillRect(e.x - 10, e.y - 10, 20, 20);
+        });
+    }
+
+    function spawnEnemy() {
+        enemies.push({
+            x: Math.random() * (canvas.width - 40) + 20,
+            y: -20,
+            dy: Math.random() * 2 + 1,
+            size: 20
+        });
+    }
+    
+    function updateShooter() {
+        if (isPaused || isGameOver) return;
+
+        // 1. Ship movement
+        ship.x += ship.dx;
+        if (ship.x < SHIP_SIZE / 2) ship.x = SHIP_SIZE / 2;
+        if (ship.x > canvas.width - SHIP_SIZE / 2) ship.x = canvas.width - SHIP_SIZE / 2;
+        
+        // 2. Enemy Spawning
+        enemySpawnCounter++;
+        if (enemySpawnCounter >= ENEMY_SPAWN_RATE) {
+            spawnEnemy();
+            enemySpawnCounter = 0;
+        }
+
+        // 3. Update bullets and filter off-screen bullets
+        bullets = bullets.map(b => ({ ...b, y: b.y - 8 })).filter(b => b.y > 0);
+        
+        // 4. Update enemies and check for lost lives
+        enemies = enemies.map(e => ({ ...e, y: e.y + e.dy }));
+
+        enemies = enemies.filter(e => {
+            // Enemy reaches bottom
+            if (e.y > canvas.height) {
+                shooterLives--;
+                document.getElementById('shooter-lives').textContent = shooterLives;
+                return false; 
+            }
+            // Check collision with ship 
+            if (e.x < ship.x + SHIP_SIZE/2 && e.x + e.size > ship.x - SHIP_SIZE/2 &&
+                e.y < ship.y + SHIP_SIZE/2 && e.y + e.size > ship.y - SHIP_SIZE/2) {
+                
+                shooterLives--;
+                document.getElementById('shooter-lives').textContent = shooterLives;
+                return false; 
+            }
+            return true;
+        });
+        
+        // 5. Bullet-Enemy collision
+        let hitEnemies = new Set();
+        let hitBullets = new Set();
+        
+        bullets.forEach((b, bi) => {
+            enemies.forEach((e, ei) => {
+                if (!hitEnemies.has(ei) && 
+                    b.x > e.x - e.size/2 && b.x < e.x + e.size/2 &&
+                    b.y > e.y - e.size/2 && b.y < e.y + e.size/2) {
+                    
+                    hitEnemies.add(ei);
+                    hitBullets.add(bi);
+                    shooterScore += 25;
+                    document.getElementById('game-score').textContent = shooterScore;
+                }
+            });
+        });
+        
+        enemies = enemies.filter((e, i) => !hitEnemies.has(i));
+        bullets = bullets.filter((b, i) => !hitBullets.has(i));
+        
+        // 6. Game Over check
+        if (shooterLives <= 0) {
+            clearInterval(gameLoopInterval);
+            isGameOver = true;
+            paddleActionButton.textContent = 'PLAY AGAIN';
+        }
+    }
+    
+    function shooterGameLoop() {
+        updateShooter();
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawEnemies();
+        drawBullets();
+        drawShip();
+        
+        if (isPaused || isGameOver) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff00ff';
+            ctx.font = '24px "Press Start 2P"';
+            
+            if (isPaused) {
+                ctx.fillText('PRESS FIRE', canvas.width / 2 - 100, canvas.height / 2);
+            } else if (isGameOver) {
+                ctx.fillText('GAME OVER', canvas.width / 2 - 100, canvas.height / 2 - 20);
+                ctx.fillText('SCORE: ' + shooterScore, canvas.width / 2 - 70, canvas.height / 2 + 30);
+            }
+        }
+    }
+
+    function setShooterMovement(direction) {
+        if (isGameOver) { initShooterGame(); return; }
+        if (isPaused) { isPaused = false; paddleActionButton.textContent = 'FIRE 🔥'; }
+        ship.dx = direction * SHIP_SPEED;
+    }
+
+    function stopShooterMovement() {
+        ship.dx = 0;
+    }
+    
+    function shootBullet() {
+        if (isGameOver) { initShooterGame(); return; }
+        if (isPaused) { isPaused = false; paddleActionButton.textContent = 'FIRE 🔥'; } // Unpause and fire
+        bullets.push({ x: ship.x, y: ship.y - SHIP_SIZE / 2 });
+    }
+
+    // =========================================================
+    // --- UNIFIED CONTROLS SETUP ---
+    // =========================================================
+    
+    // 1. Fast Continuous Touch/Mouse Setup
+    const setupContinuousTouch = (btnId, handler, stopHandler) => {
+        const btn = document.getElementById(btnId);
+        
+        const startEvents = ['touchstart', 'mousedown'];
+        const endEvents = ['touchend', 'touchcancel', 'mouseup', 'mouseout'];
+
+        startEvents.forEach(event => {
+            btn.addEventListener(event, (e) => {
+                e.preventDefault(); 
+                handler(e); 
+            }, { passive: false });
+        });
+
+        endEvents.forEach(event => {
+            if (event === 'mouseout') {
+                btn.addEventListener(event, (e) => {
+                    if (e.buttons === 0) stopHandler(e);
+                });
+            } else {
+                btn.addEventListener(event, stopHandler);
+            }
+        });
+    };
+    
+    // 2. Unified Handler for Paddle/Shooter Continuous Movement
+    const handlePaddleInputTouch = (direction) => (e) => { 
+        if (currentGame === 'pong') setPongPaddleMovement(direction);
+        else if (currentGame === 'breakout') setBreakoutPaddleMovement(direction);
+        else if (currentGame === 'shooter') setShooterMovement(direction);
+    };
+
+    const handlePaddleStopTouch = () => {
+        if (currentGame === 'pong') stopPongPaddleMovement();
+        else if (currentGame === 'breakout') stopBreakoutPaddleMovement();
+        else if (currentGame === 'shooter') stopShooterMovement();
+    };
+
+    // 3. Setup Controls Based on Game Type (Attaches single click/directional logic)
+    function setupGameControls(gameId) {
+        
+        // Remove listeners from previous game D-Pad buttons
+        document.getElementById('up-btn').onclick = null;
+        document.getElementById('down-btn').onclick = null;
+        document.getElementById('left-btn').onclick = null;
+        document.getElementById('right-btn').onclick = null;
+
+        // --- D-Pad Games (Snake, Pacman) ---
+        if (gameId === 'snake' || gameId === 'pacman') {
+            const T_SNAKE = TILE_SIZE_SNAKE;
+            document.getElementById('up-btn').onclick = () => { 
+                if (gameId === 'snake') changeSnakeDirection(0, -T_SNAKE);
+                else handlePacmanDirection('up');
+            };
+            document.getElementById('down-btn').onclick = () => { 
+                if (gameId === 'snake') changeSnakeDirection(0, T_SNAKE);
+                else handlePacmanDirection('down');
+            };
+            document.getElementById('left-btn').onclick = () => { 
+                if (gameId === 'snake') changeSnakeDirection(-T_SNAKE, 0);
+                else handlePacmanDirection('left');
+            };
+            document.getElementById('right-btn').onclick = () => { 
+                if (gameId === 'snake') changeSnakeDirection(T_SNAKE, 0);
+                else handlePacmanDirection('right');
+            };
+        }
+    }
+    
+    // 4. Initialize Continuous Touch for Paddle/Shooter buttons (Global, runs once, re-attached in hideAllControls)
+    setupContinuousTouch('paddle-left-btn', handlePaddleInputTouch(-1), handlePaddleStopTouch);
+    setupContinuousTouch('paddle-right-btn', handlePaddleInputTouch(1), handlePaddleStopTouch);
+    
+    // 5. Tetris Specific Button Handlers (Non-continuous movement)
+    document.getElementById('tetris-left-btn').onclick = () => move(-1);
+    document.getElementById('tetris-right-btn').onclick = () => move(1);
+    document.getElementById('tetris-down-btn').onclick = () => dropPiece(true);
+    document.getElementById('tetris-rotate-btn').onclick = () => {
+        if (isPaused || isGameOver) return;
+        const newShape = rotate(currentPiece.shape);
+        const newPiece = { ...currentPiece, shape: newShape };
+        if (isValidMove(newPiece)) {
+            currentPiece.shape = newShape;
+        }
+    };
+    document.getElementById('tetris-drop-btn').onclick = hardDrop;
+    document.getElementById('tetris-up-btn').onclick = () => document.getElementById('tetris-rotate-btn').click(); 
+
+    // 6. Keyboard controls 
+    document.addEventListener('keydown', (event) => {
+        if (event.repeat) return;
+        
+        if (currentGame === 'snake') {
+            const T = TILE_SIZE_SNAKE;
+            if (event.key === 'ArrowUp') changeSnakeDirection(0, -T);
+            else if (event.key === 'ArrowDown') changeSnakeDirection(0, T);
+            else if (event.key === 'ArrowLeft') changeSnakeDirection(-T, 0);
+            else if (event.key === 'ArrowRight') changeSnakeDirection(T, 0);
+            else if (event.key === 'p') toggleSnakePause();
+            else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initSnakeGame();
+        } else if (currentGame === 'pong') {
+             if (event.key === 'p' || event.key === ' ') togglePongPause();
+             else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initPongGame();
+        } else if (currentGame === 'breakout') {
+             if (event.key === ' ' || event.key === 'Enter') launchBall();
+             else if (event.key === 'p') toggleBreakoutPause();
+             else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initBreakoutGame();
+        } else if (currentGame === 'pacman') {
+             if (event.key === 'ArrowUp') handlePacmanDirection('up');
+             else if (event.key === 'ArrowDown') handlePacmanDirection('down');
+             else if (event.key === 'ArrowLeft') handlePacmanDirection('left');
+             else if (event.key === 'ArrowRight') handlePacmanDirection('right');
+             else if (event.key === 'p') togglePacmanPause();
+             else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initPacmanGame();
+        } else if (currentGame === 'tetris') {
+             if (event.key === 'ArrowUp') document.getElementById('tetris-rotate-btn').click(); 
+             else if (event.key === 'p') toggleTetrisPause();
+             else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initTetrisGame();
+        } else if (currentGame === 'shooter') {
+             if (event.key === 'p') isPaused = !isPaused; 
+             else if (isGameOver && (event.key === ' ' || event.key === 'Enter')) initShooterGame();
+        }
+    });
+    
+    // Initial call to hide controls and setup screen
+    showMainMenu(); 
+</script>
+</body>
+</html>
